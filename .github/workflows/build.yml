@@ -14,16 +14,21 @@ jobs:
         with:
           submodules: recursive
 
-      - name: List available schemes
+      - name: Generate shared Xcode scheme
         run: |
-          ls -la
-          find . -maxdepth 3 \( -name "*.xcodeproj" -o -name "*.xcworkspace" \) -print
-          if [ -d Terminus.xcodeproj ]; then
-            xcodebuild -project Terminus.xcodeproj -list
-          fi
-          if [ -d demo/Demo.xcodeproj ]; then
-            xcodebuild -project demo/Demo.xcodeproj -list
-          fi
+          gem install xcodeproj
+          ruby -e '
+            require "xcodeproj"
+            project_path = "Terminus.xcodeproj"
+            project = Xcodeproj::Project.open(project_path)
+            # Tìm target chính (thường là target đầu tiên hoặc target có tên "Terminus")
+            target = project.targets.find { |t| t.name == "Terminus" } || project.targets.first
+            scheme = Xcodeproj::XCScheme.new
+            scheme.add_build_target(target)
+            scheme.set_launch_target(target)
+            scheme.save_as(project_path, target.name, true) # true = shared
+            puts "Đã tạo shared scheme: #{target.name}"
+          '
 
       - name: Build with xcodebuild
         run: |

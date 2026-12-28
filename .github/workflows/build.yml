@@ -14,19 +14,22 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Show repo structure and Xcode targets
+      - name: List available schemes
         run: |
           ls -la
-          find . -maxdepth 2 \( -name "*.xcodeproj" -o -name "*.xcworkspace" -o -name "Makefile" \) -print
+          find . -maxdepth 3 \( -name "*.xcodeproj" -o -name "*.xcworkspace" \) -print
           if [ -d Terminus.xcodeproj ]; then
             xcodebuild -project Terminus.xcodeproj -list
+          fi
+          if [ -d demo/Demo.xcodeproj ]; then
+            xcodebuild -project demo/Demo.xcodeproj -list
           fi
 
       - name: Build with xcodebuild
         run: |
           xcodebuild \
             -project Terminus.xcodeproj \
-            -target Terminus \
+            -scheme Terminus \
             -sdk iphoneos \
             -configuration Release \
             -derivedDataPath build \
